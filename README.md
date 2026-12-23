@@ -28,6 +28,26 @@ Since we are using [Open Policy Agent](https://www.openpolicyagent.org/) (aka `O
 
 - The docker image contains the `auth.js` file, which is responsible for handling requests that require authorization **but** the NGINX server does not actually handle the authorization process - we commented the code section responsible for this logic.
 
+#### Stripping the token query parameter
+
+OPA reads the client's token from `?token=`, but the backend doesn't need it, and a backend that builds links from the request URL (or a cache in front of it) can leak it. The chart mounts a reusable snippet, `/etc/nginx/strip_token_param.conf`, that removes `token` from `$args` while leaving the rest of the query untouched.
+
+- Default `location /`: set `authorization.stripTokenQueryParam: true`.
+- Custom locations (e.g. in `nginx.extensions.server`): include it after `$original_args` is captured, so OPA and the `client_name` log field still see the token:
+
+  ```nginx
+  location /my/path {
+      set $original_method $request_method;
+      set $original_args $args;          # must come before the include
+      set $domain my-domain;
+      auth_request /_validate_jwt;
+      include strip_token_param.conf;
+      proxy_pass http://backend:8080;    # or uwsgi_pass + include uwsgi_params
+  }
+  ```
+
+The snippet changes `$args` only. A location that builds its upstream URL from `$request_uri` still forwards the token.
+
 ### Log Format
 
 The docker image provides a default JSON log format (`/etc/nginx/log_format.conf`). It can't be extended in place, so adding or removing fields means overriding the whole file.

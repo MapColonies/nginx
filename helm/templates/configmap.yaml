@@ -11,3 +11,5 @@ data:
     {{- tpl (.Files.Get "config/nginx.conf") . | nindent 4 }}
   log_format.conf: |
     {{- tpl (.Files.Get "config/log_format.conf") . | nindent 4 }}
+  strip_token_param.conf: |
+    {{- .Files.Get "config/strip_token_param.conf" | nindent 4 }}
