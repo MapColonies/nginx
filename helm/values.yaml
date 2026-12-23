@@ -334,7 +334,7 @@ authorization:
   domain: "example"
   # -- Authorization endpoint
   url: "http://localhost:8181/v1/data/http/authz/decision"
-  # -- Remove the `token` query parameter before proxying to the backend. OPA still validates it (it reads the original query), but the backend never receives it, so it cannot be echoed into responses, upstream logs or caches. Applies to the default `location /` only.
+  # -- Remove the `token` query parameter before proxying to the backend in the default `location /`. OPA still validates it (it reads the original query), but the backend never receives it, so it cannot be echoed into responses, upstream logs or caches. Custom locations can do the same with `include strip_token_param.conf;` (see README).
   stripTokenQueryParam: false
 
 route:

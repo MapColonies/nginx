@@ -89,6 +89,11 @@ spec:
               mountPath: "/etc/nginx/log_format.conf"
               subPath: log_format.conf
             {{- end -}}
+            {{ if not (has "strip_token_param.conf" $listOfSubPaths )}}
+            - name: nginx-base-config
+              mountPath: "/etc/nginx/strip_token_param.conf"
+              subPath: strip_token_param.conf
+            {{- end -}}
             {{- if .Values.extraVolumeMounts }}
               {{ toYaml .Values.extraVolumeMounts | nindent 12 }}
             {{- end }} 
