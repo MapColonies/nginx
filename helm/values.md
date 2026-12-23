@@ -17,6 +17,7 @@ A Helm chart for nginx
 | additionalPodAnnotations | object | `{}` | Use this property in order to add custom annotations to the Pod |
 | authorization.domain | string | `"example"` | Your authorization domain |
 | authorization.enabled | bool | `true` | Use authroization mechanism |
+| authorization.stripTokenQueryParam | bool | `false` | Remove the `token` query parameter before proxying to the backend. OPA still validates it (it reads the original query), but the backend never receives it, so it cannot be echoed into responses, upstream logs or caches. Applies to the default `location /` only. |
 | authorization.url | string | `"http://localhost:8181/v1/data/http/authz/decision"` | Authorization endpoint |
 | backend.enabled | bool | `true` | Enable or disable the backend service |
 | backend.host | string | `""` | Backend service name for proxy_pass |

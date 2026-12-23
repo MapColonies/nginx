@@ -146,8 +146,13 @@ function jwt(data) {
 
 function jwtPayloadSub(r) {
   try {
+    // Read the client's original query: the location may strip ?token= from $args before
+    // proxying (authorization.stripTokenQueryParam), and this runs later, at log time.
+    const args = r.variables.original_args
+      ? qs.parse(r.variables.original_args)
+      : r.args;
     let token;
-    if (r.args["token"]) token = jwt(r.args["token"]);
+    if (args["token"]) token = jwt(args["token"]);
     else if (r.headersIn["x-api-key"]) token = jwt(r.headersIn["x-api-key"]);
     else return "";
 
